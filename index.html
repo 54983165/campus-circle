@@ -1,572 +1,224 @@
+from pathlib import Path
 
-<!DOCTYPE html>
+html = r'''<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#174c80">
-<meta name="description" content="校友圈，整合校園活動、求職、交流與學生生活。">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6da8f5">
 <title>校友圈 Campus Circle</title>
 <style>
 :root{
- --blue:#245f99;--deep:#17436f;--light:#eaf3fc;
- --bg:#f3f6fb;--text:#24364b;--muted:#8290a3;
- --white:#fff;--line:#e7edf4;--green:#27966e;
+  --blue:#438be8;--blue2:#78b4fa;--pale:#eaf4ff;--pale2:#f5f9ff;
+  --ink:#26364b;--muted:#7c8ba0;--line:#e6eef8;--white:#fff;
+  --shadow:0 8px 24px rgba(62,112,174,.10);--radius:20px;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,"Noto Sans TC",sans-serif;padding-bottom:85px}
+body{margin:0;background:linear-gradient(135deg,#eaf4ff,#f7fbff 55%,#e7f1ff);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-header{
- background:linear-gradient(135deg,#17436f,#397db9);
- color:white;padding:19px 18px 23px;border-radius:0 0 24px 24px;
-}
-.top{display:flex;align-items:center;justify-content:space-between}
-.logo{font-size:25px;font-weight:900;letter-spacing:2px}
-.logo small{display:block;font-size:10px;font-weight:400;letter-spacing:2px;margin-top:4px}
-.head-actions{display:flex;gap:8px}
-.head-actions button{border:0;border-radius:12px;padding:9px 12px;background:#ffffff25;color:white}
-.welcome{margin-top:23px}
-.welcome small{color:#d5e7fa}
-.welcome h2{font-size:22px;margin:7px 0}
-.search-wrap{padding:0 15px;margin-top:15px}
-.search{width:100%;border:1px solid var(--line);border-radius:13px;padding:14px;background:white;outline:none}
-.container{max-width:760px;margin:auto;padding:17px 15px}
+.app{max-width:1180px;margin:auto;min-height:100vh;padding:22px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#8cc3ff,#438be8);display:grid;place-items:center;color:white;font-size:25px;box-shadow:0 7px 16px #77aee755}
+.brand h1{font-size:22px;margin:0;letter-spacing:1px}.brand small{display:block;color:var(--muted);font-size:12px}
+.top-actions{display:flex;gap:9px}
+.icon-btn,.soft-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:10px 13px;box-shadow:var(--shadow)}
+.primary{border:0;background:linear-gradient(135deg,var(--blue2),var(--blue));color:white;border-radius:14px;padding:11px 17px;font-weight:700;box-shadow:0 6px 14px #438be833}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px}
+.sidebar,.panel,.card{background:rgba(255,255,255,.94);border:1px solid #e9f1fb;border-radius:var(--radius);box-shadow:var(--shadow)}
+.sidebar{padding:16px;height:max-content;position:sticky;top:18px}
+.user-mini{display:flex;align-items:center;gap:10px;padding:9px 7px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#c6e3ff,#7db5f5);display:grid;place-items:center;font-size:22px;flex:none}
+.user-mini b{display:block;font-size:14px}.user-mini small{color:var(--muted)}
+.nav{display:grid;gap:5px}
+.nav button{border:0;background:transparent;color:#66768c;text-align:left;padding:12px;border-radius:13px;font-weight:650}
+.nav button:hover,.nav button.active{background:#eaf4ff;color:#2876d7}
+.nav .nav-icon{display:inline-grid;width:27px;font-size:18px}
+.content{min-width:0}
+.hero{border-radius:24px;padding:24px 26px;background:linear-gradient(115deg,#d9ecff,#f3f9ff 70%);border:1px solid #dcecff;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:17px;overflow:hidden}
+.hero h2{font-size:25px;margin:0 0 7px}.hero p{color:#657d9b;margin:0}.hero-art{font-size:58px;filter:drop-shadow(0 6px 5px #9bbfe866)}
+.search{display:flex;gap:8px;margin-bottom:17px}.search input{flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:12px 15px;background:#fff;outline:none}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 11px}.section-head h3{margin:0;font-size:18px}.muted{color:var(--muted);font-size:13px}
+.quick-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
+.quick{border:1px solid var(--line);background:#fff;border-radius:17px;padding:14px 7px;text-align:center;box-shadow:var(--shadow);color:var(--ink);font-weight:650;font-size:13px}
+.quick span{display:block;font-size:25px;margin-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{padding:15px;min-width:0}
+.card h4{margin:0 0 7px;font-size:16px}.card p{margin:5px 0;color:#65768d;font-size:13px;line-height:1.55}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tag{display:inline-block;border-radius:99px;padding:4px 9px;background:#eaf4ff;color:#347ed5;font-size:11px;font-weight:700}
+.card-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.small-btn{border:1px solid #dceaff;background:#f4f9ff;color:#347ed5;border-radius:11px;padding:7px 11px;font-size:12px;font-weight:650}
+.post{display:flex;gap:10px}.post-body{min-width:0;flex:1}
+.post-image{height:112px;border-radius:14px;background:linear-gradient(135deg,#d7eaff,#9cc9f7);display:grid;place-items:center;font-size:42px;margin-top:10px}
+.statline{display:flex;gap:15px;color:#8190a3;font-size:12px;margin-top:10px}
 .page{display:none}.page.active{display:block}
-.section{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px}
-.section h3{font-size:17px;margin:0}
-.muted{font-size:12px;color:var(--muted);line-height:1.7}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.quick{background:white;border:0;border-radius:14px;padding:14px 3px;color:var(--text);box-shadow:0 3px 12px #183b6010}
-.quick b{display:block;font-size:24px;margin-bottom:7px}
-.quick span{font-size:11px}
-.card{background:white;border-radius:15px;padding:15px;margin-bottom:11px;box-shadow:0 3px 12px #183b600a}
-.card h4{margin:10px 0 7px;font-size:15px}
-.card p{font-size:13px;color:#718096;line-height:1.65;margin:6px 0}
-.tag{display:inline-block;background:#e8f2ff;color:#2868a6;padding:5px 9px;border-radius:20px;font-size:11px}
-.meta{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6}
-.btn{border:0;border-radius:9px;padding:9px 12px;background:#eaf2fc;color:#2868a6;font-size:12px;margin:3px 3px 3px 0}
-.btn.primary{background:var(--blue);color:white}
-.btn.danger{background:#fff0f0;color:#bd4a4a}
-.btn.green{background:#e5f6ef;color:#21835f}
-.btn.dark{background:#e9edf2;color:#425267}
-.btn.full{width:100%;padding:12px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.row>*{min-width:0}
-.banner{background:linear-gradient(120deg,#dcecff,#eff6ff);padding:19px;border-radius:16px;color:#24558c;margin:17px 0}
-.banner strong{font-size:17px}.banner p{font-size:12px;margin-bottom:0}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:10}
-.nav-btn{background:none;border:0;color:#8996a7;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:48px}
-.nav-btn b{font-size:20px}.nav-btn.active{color:var(--blue);font-weight:bold}
-.field{width:100%;padding:12px;border:1px solid #dce4ed;border-radius:10px;margin:6px 0 12px;background:white;outline-color:#80b2e5}
-textarea.field{min-height:85px;resize:vertical}
-label{font-size:12px;color:#5d6b7e}
-.empty{text-align:center;padding:28px 10px;color:var(--muted);font-size:13px}
-.modal{display:none;position:fixed;inset:0;background:#0007;z-index:30;justify-content:center;align-items:center;padding:15px}
-.modal.show{display:flex}
-.modal-box{background:white;border-radius:18px;padding:20px;width:100%;max-width:450px;max-height:88vh;overflow:auto}
-.modal-box h3{margin-top:0}
-.close{float:right;border:0;background:#edf1f6;padding:7px 11px;border-radius:8px}
-.pill{display:inline-block;background:#eef3f8;padding:5px 9px;border-radius:20px;font-size:11px;margin:2px}
-.profile-icon{font-size:48px}
-hr{border:0;border-top:1px solid var(--line);margin:15px 0}
-.list-link{display:block;text-decoration:none;color:var(--blue);font-size:13px;margin:10px 0}
-.chat-line{padding:10px;background:#edf4fb;border-radius:12px;margin:8px 0;font-size:13px;line-height:1.6}
-footer{text-align:center;color:#a0aaba;font-size:10px;padding:20px}
-@media(min-width:650px){.container{padding:20px 24px}.grid{gap:12px}}
+.panel{padding:20px}
+.panel h2{margin:0 0 5px;font-size:22px}.panel-intro{color:var(--muted);font-size:13px;margin:0 0 17px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.tabs button{border:0;border-radius:99px;padding:8px 14px;background:#f0f5fc;color:#63748b;font-size:13px}
+.tabs button.active{background:var(--blue);color:white}
+.form-row{display:grid;gap:7px;margin:10px 0}.form-row label{font-size:13px;font-weight:700;color:#56677d}
+.form-row input,.form-row textarea,.form-row select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfdff;outline:none}
+.form-row textarea{min-height:90px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.notice{padding:12px 14px;border-radius:14px;background:#f1f7ff;color:#5b7596;font-size:13px;margin:12px 0}
+.empty{padding:26px;text-align:center;color:var(--muted);background:#f8fbff;border-radius:15px}
+.bottom-nav{display:none}
+footer{text-align:center;color:#91a0b2;font-size:12px;padding:24px 0 10px}
+@media(max-width:820px){
+ .app{padding:13px 12px 88px}.layout{display:block}.sidebar{display:none}.topbar{margin-bottom:12px}.brand h1{font-size:19px}
+ .hero{padding:19px}.hero h2{font-size:21px}.hero-art{font-size:45px}.quick-grid{grid-template-columns:repeat(3,1fr);gap:8px}
+ .cards{grid-template-columns:1fr}.bottom-nav{display:flex;position:fixed;z-index:10;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom))}
+ .bottom-nav button{border:0;background:transparent;color:#8290a2;font-size:10px;display:grid;gap:2px;justify-items:center;min-width:48px}.bottom-nav button span{font-size:19px}.bottom-nav button.active{color:var(--blue);font-weight:800}
+ .form-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="logo">🎓</div><div><h1>校友圈</h1><small>Campus Circle · 連結校園，一起更好！</small></div></div>
+    <div class="top-actions"><button class="icon-btn" onclick="showPage('notifications')">🔔</button><button class="soft-btn" onclick="showPage('profile')">👤 我的</button></div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="user-mini"><div class="avatar">😊</div><div><b id="sideName">嗨，同學！</b><small>歡迎回到校友圈</small></div></div>
+      <nav class="nav" id="sideNav">
+        <button class="active" data-page="home"><span class="nav-icon">🏠</span>首頁</button>
+        <button data-page="events"><span class="nav-icon">📅</span>校園活動</button>
+        <button data-page="jobs"><span class="nav-icon">💼</span>求職實習</button>
+        <button data-page="forum"><span class="nav-icon">💬</span>交流論壇</button>
+        <button data-page="lost"><span class="nav-icon">🔎</span>失物招領</button>
+        <button data-page="market"><span class="nav-icon">🛍️</span>二手交易</button>
+        <button data-page="map"><span class="nav-icon">📍</span>校園地圖</button>
+        <button data-page="courses"><span class="nav-icon">📚</span>課程資訊</button>
+        <button data-page="offers"><span class="nav-icon">🎁</span>學生優惠</button>
+        <button data-page="ai"><span class="nav-icon">🤖</span>AI 小幫手</button>
+        <button data-page="favorites"><span class="nav-icon">⭐</span>我的收藏</button>
+        <button data-page="profile"><span class="nav-icon">👤</span>個人中心</button>
+        <button data-page="admin"><span class="nav-icon">⚙️</span>管理員後台</button>
+      </nav>
+    </aside>
+    <main class="content">
+      <section class="page active" id="page-home">
+        <div class="hero"><div><h2>嗨，同學！今天也有新發現 ✨</h2><p>探索校園活動、認識新朋友，讓校園生活更精彩。</p></div><div class="hero-art">☁️🎓</div></div>
+        <div class="search"><input id="globalSearch" placeholder="搜尋活動、職缺、課程或貼文…" onkeydown="if(event.key==='Enter')searchAll()"><button class="primary" onclick="searchAll()">搜尋</button></div>
+        <div class="section-head"><h3>快速前往</h3><span class="muted">校園生活一站搞定</span></div>
+        <div class="quick-grid">
+          <button class="quick" onclick="showPage('events')"><span>📅</span>校園活動</button>
+          <button class="quick" onclick="showPage('jobs')"><span>💼</span>求職實習</button>
+          <button class="quick" onclick="showPage('forum')"><span>💬</span>交流論壇</button>
+          <button class="quick" onclick="showPage('lost')"><span>🔎</span>失物招領</button>
+          <button class="quick" onclick="showPage('market')"><span>🛍️</span>二手交易</button>
+          <button class="quick" onclick="showPage('map')"><span>📍</span>校園地圖</button>
+          <button class="quick" onclick="showPage('courses')"><span>📚</span>課程資訊</button>
+          <button class="quick" onclick="showPage('offers')"><span>🎁</span>學生優惠</button>
+          <button class="quick" onclick="showPage('ai')"><span>🤖</span>AI 小幫手</button>
+          <button class="quick" onclick="showPage('favorites')"><span>⭐</span>我的收藏</button>
+          <button class="quick" onclick="showPage('notifications')"><span>🔔</span>訊息通知</button>
+          <button class="quick" onclick="showPage('profile')"><span>👤</span>個人中心</button>
+        </div>
+        <div class="section-head"><h3>🔥 最新活動</h3><button class="small-btn" onclick="showPage('events')">查看全部 →</button></div>
+        <div class="cards" id="homeEvents"></div>
+        <div class="section-head"><h3>💬 校園交流</h3><button class="small-btn" onclick="showPage('forum')">進入論壇 →</button></div>
+        <div id="homePosts"></div>
+      </section>
 
-<header>
- <div class="top">
-  <div class="logo">校友圈<small>CAMPUS CIRCLE</small></div>
-  <div class="head-actions">
-   <button onclick="go('notifications')">🔔</button>
-   <button onclick="go('profile')">👤</button>
+      <section class="page" id="page-events"><div class="panel"><h2>📅 校園活動</h2><p class="panel-intro">掌握講座、社團、展覽與校園最新消息。</p><div class="tabs"><button class="active">全部</button><button>講座</button><button>社團</button><button>展覽</button></div><div id="eventsList" class="cards"></div><div class="notice">活動資料目前為示範內容；正式上線可串接學校公告或活動資料來源。</div></div></section>
+
+      <section class="page" id="page-jobs"><div class="panel"><h2>💼 求職與實習</h2><p class="panel-intro">探索實習、工讀與新鮮人職缺。</p><div class="tabs"><button class="active">全部</button><button>實習</button><button>工讀</button><button>正職</button></div><div id="jobsList" class="cards"></div></div></section>
+
+      <section class="page" id="page-forum"><div class="panel"><h2>💬 校園交流論壇</h2><p class="panel-intro">分享生活、提出問題，和同學一起交流。</p><div class="form-row"><label>分享新貼文</label><textarea id="postInput" placeholder="今天在校園發生什麼有趣的事？"></textarea></div><button class="primary" onclick="addPost()">＋ 發表文章</button><div class="section-head"><h3>最新貼文</h3><span class="muted">友善交流，尊重彼此</span></div><div id="forumList"></div></div></section>
+
+      <section class="page" id="page-lost"><div class="panel"><h2>🔎 失物招領</h2><p class="panel-intro">協助同學尋找遺失物品或刊登拾獲資訊。</p><div class="form-grid"><div class="form-row"><label>物品名稱</label><input id="lostName" placeholder="例如：黑色水壺"></div><div class="form-row"><label>拾獲／遺失地點</label><input id="lostPlace" placeholder="例如：圖書館"></div></div><button class="primary" onclick="addListing('lost')">刊登資訊</button><div class="section-head"><h3>最新資訊</h3></div><div id="lostList" class="cards"></div></div></section>
+
+      <section class="page" id="page-market"><div class="panel"><h2>🛍️ 二手交易</h2><p class="panel-intro">讓閒置物品找到下一位主人，交易請注意安全。</p><div class="form-grid"><div class="form-row"><label>商品名稱</label><input id="marketName" placeholder="例如：設計學用書"></div><div class="form-row"><label>價格（元）</label><input id="marketPrice" type="number" min="0" placeholder="例如：150"></div></div><button class="primary" onclick="addListing('market')">刊登商品</button><div class="section-head"><h3>二手好物</h3></div><div id="marketList" class="cards"></div></div></section>
+
+      <section class="page" id="page-map"><div class="panel"><h2>📍 校園地圖</h2><p class="panel-intro">快速查找校園建築與生活設施。</p><div class="form-row"><label>搜尋地點</label><input id="mapQuery" value="大葉大學 圖書館" placeholder="輸入校園地點"></div><button class="primary" onclick="openMap()">在地圖中查看 ↗</button><div class="notice">地圖會在 Google Maps 開啟。預設搜尋地點為大葉大學，可自行修改。</div><div class="post-image">🗺️📍</div></div></section>
+
+      <section class="page" id="page-courses"><div class="panel"><h2>📚 學校課程資訊</h2><p class="panel-intro">整理課程查詢入口與修課提醒。</p><div class="card"><h4>課程查詢</h4><p>可依學校提供的課程系統查詢課程名稱、授課教師與時間。</p><div class="card-actions"><button class="small-btn" onclick="window.open('https://www.google.com/search?q=大葉大學+課程查詢','_blank')">搜尋課程資訊 ↗</button></div></div><div class="notice">正式課程資料需由學校課程系統提供或授權串接。</div></div></section>
+
+      <section class="page" id="page-offers"><div class="panel"><h2>🎁 學生優惠</h2><p class="panel-intro">收集學生可能用得到的優惠資訊。</p><div class="cards"><article class="card"><span class="tag">生活優惠</span><h4>學生證優惠</h4><p>購買前先向店家確認學生方案與適用期限。</p></article><article class="card"><span class="tag">數位服務</span><h4>學生軟體方案</h4><p>部分軟體提供學生免費或優惠授權，請至官方網站確認資格。</p></article></div></div></section>
+
+      <section class="page" id="page-ai"><div class="panel"><h2>🤖 AI 校園小幫手</h2><p class="panel-intro">試著詢問活動、求職、課程或校園功能。</p><div id="chatLog" class="empty">嗨！我是校園小幫手，有什麼想知道的嗎？</div><div class="search" style="margin-top:12px"><input id="aiInput" placeholder="輸入你的問題…" onkeydown="if(event.key==='Enter')askAI()"><button class="primary" onclick="askAI()">送出</button></div><div class="tabs"><button onclick="quickAsk('最近有什麼校園活動？')">最近有什麼活動？</button><button onclick="quickAsk('怎麼找實習？')">怎麼找實習？</button><button onclick="quickAsk('如何使用失物招領？')">失物招領怎麼用？</button></div><div class="notice">目前為關鍵字示範問答，尚未連接真正的生成式 AI 服務。</div></div></section>
+
+      <section class="page" id="page-favorites"><div class="panel"><h2>⭐ 我的收藏</h2><p class="panel-intro">收藏的活動與內容會保存在這台裝置。</p><div id="favoritesList" class="empty">目前還沒有收藏內容。</div></div></section>
+
+      <section class="page" id="page-notifications"><div class="panel"><h2>🔔 訊息通知</h2><p class="panel-intro">查看校園活動與系統提醒。</p><div class="card"><h4>📅 校園活動提醒</h4><p>別忘了查看最新活動資訊。</p></div><div class="card" style="margin-top:10px"><h4>✨ 校友圈小提醒</h4><p>記得更新個人資料，讓同學更容易認識你。</p></div><button class="small-btn" style="margin-top:12px" onclick="enableNotifications()">開啟瀏覽器通知</button><div class="notice">瀏覽器通知僅在此裝置及瀏覽器權限允許時有效，不是遠端推播。</div></div></section>
+
+      <section class="page" id="page-profile"><div class="panel"><h2>👤 個人中心</h2><p class="panel-intro">管理你的校園圈個人資料。</p><div class="form-row"><label>暱稱</label><input id="profileName" placeholder="輸入暱稱"></div><div class="form-row"><label>學校 Email（選填）</label><input id="profileEmail" type="email" placeholder="student@example.edu.tw"></div><button class="primary" onclick="saveProfile()">儲存資料</button><div class="section-head"><h3>帳號功能</h3></div><div class="notice">這是前端展示版，以下登入資料僅存在本機，不可用於正式帳號安全驗證。</div><div class="form-grid"><div class="form-row"><label>帳號</label><input id="loginUser" placeholder="設定帳號"></div><div class="form-row"><label>密碼</label><input id="loginPass" type="password" placeholder="設定密碼"></div></div><button class="small-btn" onclick="demoLogin()">示範登入／註冊</button><button class="small-btn" onclick="logoutDemo()">登出</button><div id="loginStatus" class="muted" style="margin-top:10px">目前為訪客模式</div></div></section>
+
+      <section class="page" id="page-admin"><div class="panel"><h2>⚙️ 管理員後台</h2><p class="panel-intro">本機示範管理入口。</p><div class="form-row"><label>管理員示範代碼</label><input id="adminCode" type="password" placeholder="輸入管理員代碼"></div><button class="primary" onclick="adminLogin()">進入管理模式</button><div id="adminArea" class="notice">正式管理員權限必須由後端驗證，不能只靠前端密碼保護。</div><div class="card-actions"><button class="small-btn" onclick="exportData()">匯出本機備份</button><button class="small-btn" onclick="clearDemoData()">清除本機示範資料</button></div></div></section>
+    </main>
   </div>
- </div>
- <div class="welcome">
-  <small id="hello">HELLO, STUDENT</small>
-  <h2>讓校園生活與未來接軌！</h2>
-  <small>活動、資訊、交流、求職，一站掌握。</small>
- </div>
-</header>
-
-<div class="search-wrap">
- <input class="search" id="search" placeholder="🔍 搜尋活動、職缺、課程、公告..." onkeydown="if(event.key==='Enter')searchAll(this.value)">
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="active" data-page="home"><span>🏠</span>首頁</button><button data-page="events"><span>📅</span>活動</button><button data-page="jobs"><span>💼</span>求職</button><button data-page="forum"><span>💬</span>交流</button><button data-page="profile"><span>👤</span>我的</button>
+  </nav>
+  <footer>校友圈 Campus Circle · 校園生活，一起更精彩</footer>
 </div>
-
-<main class="container">
-
-<!-- 首頁 -->
-<section class="page active" id="home">
- <div class="section"><h3>快速功能</h3><span class="muted">QUICK ACCESS</span></div>
- <div class="grid">
-  <button class="quick" onclick="go('events')"><b>📅</b><span>校園活動</span></button>
-  <button class="quick" onclick="go('jobs')"><b>💼</b><span>求職實習</span></button>
-  <button class="quick" onclick="go('notices')"><b>📢</b><span>校園公告</span></button>
-  <button class="quick" onclick="go('community')"><b>💬</b><span>校園交流</span></button>
-  <button class="quick" onclick="go('lost')"><b>🔎</b><span>失物招領</span></button>
-  <button class="quick" onclick="go('market')"><b>🛍️</b><span>二手交易</span></button>
-  <button class="quick" onclick="go('courses')"><b>📚</b><span>課程資訊</span></button>
-  <button class="quick" onclick="go('map')"><b>🗺️</b><span>校園地圖</span></button>
-  <button class="quick" onclick="go('offers')"><b>🎁</b><span>學生優惠</span></button>
-  <button class="quick" onclick="go('assistant')"><b>🤖</b><span>AI 小幫手</span></button>
-  <button class="quick" onclick="go('favorites')"><b>⭐</b><span>我的收藏</span></button>
-  <button class="quick" onclick="go('notifications')"><b>🔔</b><span>訊息通知</span></button>
- </div>
- <div class="banner">
-  <strong>🎓 歡迎來到校友圈</strong>
-  <p>探索校園生活、尋找學習資源、掌握未來機會。</p>
- </div>
- <div class="section"><h3>🔥 最新校園活動</h3><button class="btn" onclick="go('events')">全部活動 ›</button></div>
- <div id="homeEvents"></div>
- <div class="section"><h3>💼 求職與實習</h3><button class="btn" onclick="go('jobs')">全部職缺 ›</button></div>
- <div id="homeJobs"></div>
- <div class="section"><h3>📢 最新公告</h3><button class="btn" onclick="go('notices')">查看全部 ›</button></div>
- <div id="homeNotices"></div>
-</section>
-
-<!-- 活動 -->
-<section class="page" id="events">
- <div class="section"><h3>📅 校園即時活動</h3><button class="btn primary" onclick="adminCheck(()=>addItem('events'))">＋ 新增活動</button></div>
- <p class="muted">活動、講座、展覽及社團資訊。</p><div id="eventList"></div>
-</section>
-
-<!-- 求職 -->
-<section class="page" id="jobs">
- <div class="section"><h3>💼 求職與實習</h3><button class="btn primary" onclick="adminCheck(()=>addItem('jobs'))">＋ 新增職缺</button></div>
- <p class="muted">探索實習、打工與職涯發展機會。</p><div id="jobList"></div>
-</section>
-
-<!-- 公告 -->
-<section class="page" id="notices">
- <div class="section"><h3>📢 校園公告</h3><button class="btn primary" onclick="adminCheck(()=>addItem('notices'))">＋ 新增公告</button></div>
- <div id="noticeList"></div>
-</section>
-
-<!-- 交流 -->
-<section class="page" id="community">
- <div class="section"><h3>💬 校園交流論壇</h3><button class="btn primary" onclick="newPost()">＋ 發表文章</button></div>
- <p class="muted">分享生活、討論課業、交流校園大小事。</p>
- <div id="postList"></div>
-</section>
-
-<!-- 失物 -->
-<section class="page" id="lost">
- <div class="section"><h3>🔎 失物招領</h3><button class="btn primary" onclick="addUserItem('lost')">＋ 發布資訊</button></div>
- <p class="muted">協助尋找遺失物品或歸還拾獲物。</p>
- <div id="lostList"></div>
-</section>
-
-<!-- 地圖 -->
-<section class="page" id="map">
- <div class="section"><h3>🗺️ 校園地圖</h3></div>
- <p class="muted">以下為示範校園地點，請依實際學校修改。</p>
- <div class="card">
-  <h4>📍 校園地點查詢</h4>
-  <select class="field" id="mapSelect" onchange="showMap(this.value)">
-   <option value="校園">校園整體位置</option>
-   <option value="行政大樓">行政大樓</option>
-   <option value="圖書館">圖書館</option>
-   <option value="學生餐廳">學生餐廳</option>
-   <option value="教學大樓">教學大樓</option>
-   <option value="體育館">體育館</option>
-  </select>
-  <div id="mapResult" class="chat-line">選擇地點後，可開啟地圖搜尋。</div>
-  <button class="btn primary full" onclick="showMap(document.getElementById('mapSelect').value)">在地圖中搜尋</button>
- </div>
- <div class="card">
-  <h4>常用校園地點</h4>
-  <p>🏢 行政大樓　📚 圖書館</p>
-  <p>🍱 學生餐廳　🏫 教學大樓</p>
-  <p>🏀 體育館　🅿️ 停車區</p>
- </div>
-</section>
-
-<!-- 課程 -->
-<section class="page" id="courses">
- <div class="section"><h3>📚 學校課程資訊</h3><button class="btn primary" onclick="adminCheck(()=>addItem('courses'))">＋ 新增課程</button></div>
- <p class="muted">課程、授課教師、上課時間及教室資訊。</p>
- <div id="courseList"></div>
-</section>
-
-<!-- 二手 -->
-<section class="page" id="market">
- <div class="section"><h3>🛍️ 校園二手交易</h3><button class="btn primary" onclick="addUserItem('market')">＋ 我要出售</button></div>
- <p class="muted">讓閒置物品找到下一位主人。</p>
- <div id="marketList"></div>
-</section>
-
-<!-- 優惠 -->
-<section class="page" id="offers">
- <div class="section"><h3>🎁 學生優惠專區</h3><button class="btn primary" onclick="adminCheck(()=>addItem('offers'))">＋ 新增優惠</button></div>
- <p class="muted">整理校園及周邊學生優惠資訊。</p>
- <div id="offerList"></div>
-</section>
-
-<!-- AI -->
-<section class="page" id="assistant">
- <div class="section"><h3>🤖 AI 校園小幫手</h3></div>
- <div class="card">
-  <h4>有什麼校園問題需要協助？</h4>
-  <p>可以詢問活動、求職、課程、失物招領等常見問題。</p>
-  <div id="chatHistory"><div class="chat-line">你好！我是校園小幫手。目前提供基本問題導引。</div></div>
-  <input class="field" id="question" placeholder="輸入你的問題..." onkeydown="if(event.key==='Enter')askAI()">
-  <button class="btn primary full" onclick="askAI()">送出問題</button>
-  <p class="muted">目前為內建示範問答；真正 AI 對話需要連接 AI API 後端。</p>
- </div>
- <div class="card">
-  <h4>常見問題</h4>
-  <button class="btn" onclick="quickAsk('如何查詢校園活動？')">如何查詢活動？</button>
-  <button class="btn" onclick="quickAsk('如何尋找實習？')">如何尋找實習？</button>
-  <button class="btn" onclick="quickAsk('如何查詢課程？')">如何查詢課程？</button>
-  <button class="btn" onclick="quickAsk('東西不見了怎麼辦？')">失物怎麼辦？</button>
- </div>
-</section>
-
-<!-- 收藏 -->
-<section class="page" id="favorites">
- <div class="section"><h3>⭐ 我的收藏</h3></div>
- <div id="favoriteList"></div>
-</section>
-
-<!-- 通知 -->
-<section class="page" id="notifications">
- <div class="section"><h3>🔔 訊息通知</h3></div>
- <div class="card">
-  <h4>歡迎使用校友圈！</h4>
-  <p>開始探索校園活動、求職資訊與學生資源。</p>
-  <span class="meta">系統通知</span>
- </div>
- <div class="card">
-  <h4>通知功能設定</h4>
-  <p>可以測試瀏覽器本機通知。真正的遠端推播需要另外設定服務。</p>
-  <button class="btn primary" onclick="enableNotifications()">開啟通知權限</button>
- </div>
- <div id="noticeMessages"></div>
-</section>
-
-<!-- 個人 -->
-<section class="page" id="profile">
- <div class="section"><h3>👤 個人中心</h3></div>
- <div class="card" style="text-align:center">
-  <div class="profile-icon">🎓</div>
-  <h3 id="profileName">訪客</h3>
-  <p id="profileEmail" class="muted">尚未登入</p>
-  <button class="btn primary" id="loginButton" onclick="openAuth()">登入／註冊</button>
-  <button class="btn" onclick="editNickname()">修改暱稱</button>
-  <button class="btn danger" onclick="logout()">登出</button>
- </div>
- <div class="card">
-  <h4>個人服務</h4>
-  <button class="btn" onclick="go('favorites')">⭐ 我的收藏</button>
-  <button class="btn" onclick="go('notifications')">🔔 訊息通知</button>
-  <button class="btn" onclick="go('community')">💬 我的交流</button>
- </div>
- <div class="card">
-  <h4>管理員入口</h4>
-  <p>管理員示範模式，正式權限需由伺服器驗證。</p>
-  <button class="btn primary" onclick="adminLogin()">管理員示範登入</button>
-  <button class="btn" onclick="go('admin')">進入管理後台</button>
- </div>
- <div class="card">
-  <h4>關於校友圈</h4>
-  <p>整合校園資訊、學生交流、求職與生活服務的校園平台。</p>
-  <span class="meta">版本 2.0.0</span>
- </div>
-</section>
-
-<!-- 管理後台 -->
-<section class="page" id="admin">
- <div class="section"><h3>🛠️ 管理員後台</h3><span class="tag">示範模式</span></div>
- <div class="card">
-  <h4>內容管理</h4>
-  <p>管理校園活動、公告、職缺、課程及優惠。</p>
-  <button class="btn primary" onclick="addItem('events')">新增活動</button>
-  <button class="btn primary" onclick="addItem('jobs')">新增職缺</button>
-  <button class="btn primary" onclick="addItem('notices')">新增公告</button>
-  <button class="btn primary" onclick="addItem('courses')">新增課程</button>
-  <button class="btn primary" onclick="addItem('offers')">新增優惠</button>
- </div>
- <div class="card">
-  <h4>資料管理</h4>
-  <button class="btn" onclick="exportData()">下載資料備份</button>
-  <button class="btn danger" onclick="resetDemo()">清除本機示範資料</button>
-  <p class="muted">此版本僅管理目前瀏覽器的示範資料，不是正式的多管理員後台。</p>
- </div>
-</section>
-
-<section class="page" id="searchPage">
- <div class="section"><h3>🔍 搜尋結果</h3></div>
- <div id="searchResults"></div>
-</section>
-<footer>校友圈 CAMPUS CIRCLE © 2026</footer>
-</main>
-
-<nav class="bottom-nav">
- <button class="nav-btn active" data-id="home" onclick="go('home')"><b>🏠</b>首頁</button>
- <button class="nav-btn" data-id="events" onclick="go('events')"><b>📅</b>活動</button>
- <button class="nav-btn" data-id="jobs" onclick="go('jobs')"><b>💼</b>求職</button>
- <button class="nav-btn" data-id="community" onclick="go('community')"><b>💬</b>交流</button>
- <button class="nav-btn" data-id="profile" onclick="go('profile')"><b>👤</b>我的</button>
-</nav>
-
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
- <div class="modal-box">
-  <button class="close" onclick="closeModal()">✕</button>
-  <div id="modalContent"></div>
- </div>
-</div>
-
 <script>
-// ===== 基本資料 =====
-const defaults={
- events:[
- {id:'e1',type:'校園活動',title:'校園社團成果展',date:'2027-01-05',place:'活動中心',desc:'認識校園社團與學生作品。'},
- {id:'e2',type:'講座',title:'職涯探索講座',date:'2027-01-12',place:'教學大樓',desc:'探索未來職涯方向。'},
- {id:'e3',type:'展覽',title:'學生創意設計展',date:'2027-01-18',place:'設計大樓',desc:'欣賞學生創作。'}
- ],
- jobs:[
- {id:'j1',type:'工讀',title:'校內行政助理',company:'示範資料',place:'校內',desc:'協助資料整理及行政事務。'},
- {id:'j2',type:'實習',title:'平面設計實習生',company:'示範資料',place:'依招募資訊',desc:'協助視覺設計與排版。'}
- ],
- notices:[
- {id:'n1',type:'校園公告',title:'校園資訊更新',date:'2026-12-20',desc:'歡迎查看最新校園消息。'}
- ],
- courses:[
- {id:'c1',type:'課程',title:'視覺設計概論',teacher:'示範教師',time:'星期一 09:00',room:'設計教室',desc:'視覺設計基礎課程。'},
- {id:'c2',type:'課程',title:'數位媒體設計',teacher:'示範教師',time:'星期三 13:00',room:'電腦教室',desc:'數位設計與媒體應用。'}
- ],
- offers:[
- {id:'o1',type:'學生優惠',title:'學生餐飲優惠',discount:'優惠內容請向店家確認',place:'校園周邊',desc:'示範優惠，實際內容以店家公告為準。'}
- ]
-};
-const keys=['events','jobs','notices','courses','offers'];
-let db={};
-keys.forEach(k=>{
- try{db[k]=JSON.parse(localStorage.getItem('cc2_'+k))||defaults[k].map(x=>({...x}))}
- catch(e){db[k]=defaults[k].map(x=>({...x}))}
-});
-function loadArray(key){try{return JSON.parse(localStorage.getItem(key))||[]}catch(e){return []}}
-let favorites=loadArray('cc2_favs');
-let posts=loadArray('cc2_posts');
-let lost=loadArray('cc2_lost');
-let market=loadArray('cc2_market');
-let noticesLog=loadArray('cc2_notifications');
-let user=loadArray('cc2_user')[0]||null;
-let admin=false;
-function persist(){
- keys.forEach(k=>localStorage.setItem('cc2_'+k,JSON.stringify(db[k])));
- localStorage.setItem('cc2_favs',JSON.stringify(favorites));
- localStorage.setItem('cc2_posts',JSON.stringify(posts));
- localStorage.setItem('cc2_lost',JSON.stringify(lost));
- localStorage.setItem('cc2_market',JSON.stringify(market));
- localStorage.setItem('cc2_notifications',JSON.stringify(noticesLog));
-}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function all(){return [...keys.flatMap(k=>db[k]),...posts,...lost,...market]}
-function fav(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];persist();render()}
-function isFav(id){return favorites.includes(id)}
-function card(x,kind){
- return `<div class="card">
- <div class="row"><span class="tag">${esc(x.type||kind)}</span><button class="btn" onclick="fav('${esc(x.id)}')">${isFav(x.id)?'★ 已收藏':'☆ 收藏'}</button></div>
- <h4>${esc(x.title)}</h4><p>${esc(x.desc||'')}</p>
- <div class="meta">${esc(x.date||x.time||'')} ${esc(x.place||'')} ${esc(x.company||'')}</div>
- <button class="btn primary" onclick="detail('${esc(x.id)}')">查看詳情</button>
- </div>`;
-}
-function render(){
- document.getElementById('homeEvents').innerHTML=db.events.slice(0,2).map(x=>card(x,'活動')).join('');
- document.getElementById('homeJobs').innerHTML=db.jobs.slice(0,2).map(x=>card(x,'職缺')).join('');
- document.getElementById('homeNotices').innerHTML=db.notices.slice(0,2).map(x=>card(x,'公告')).join('');
- document.getElementById('eventList').innerHTML=db.events.map(x=>card(x,'活動')).join('')||'<div class="empty">目前沒有活動</div>';
- document.getElementById('jobList').innerHTML=db.jobs.map(x=>card(x,'職缺')).join('')||'<div class="empty">目前沒有職缺</div>';
- document.getElementById('noticeList').innerHTML=db.notices.map(x=>card(x,'公告')).join('');
- document.getElementById('courseList').innerHTML=db.courses.map(x=>card(x,'課程')).join('');
- document.getElementById('offerList').innerHTML=db.offers.map(x=>card(x,'優惠')).join('');
- document.getElementById('favoriteList').innerHTML=all().filter(x=>isFav(x.id)).map(x=>card(x,'收藏')).join('')||'<div class="empty">還沒有收藏內容</div>';
- document.getElementById('lostList').innerHTML=lost.map(x=>card(x,'失物')).join('')||'<div class="empty">目前沒有失物資訊</div>';
- document.getElementById('marketList').innerHTML=market.map(x=>card(x,'二手')).join('')||'<div class="empty">目前沒有二手商品</div>';
- renderPosts();updateUser();
- document.getElementById('noticeMessages').innerHTML=noticesLog.map(x=>`<div class="card"><h4>${esc(x.title)}</h4><p>${esc(x.text)}</p><span class="meta">${esc(x.date)}</span></div>`).join('');
-}
-function updateUser(){
- document.getElementById('profileName').textContent=user?user.name:'訪客';
- document.getElementById('profileEmail').textContent=user?user.email:'尚未登入';
- document.getElementById('hello').textContent=user?'HELLO, '+user.name:'HELLO, STUDENT';
- document.getElementById('loginButton').textContent=user?'已登入':'登入／註冊';
-}
-function go(id){
- document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
- const target=document.getElementById(id);
- if(!target)return;
- target.classList.add('active');
- document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.id===id));
- window.scrollTo(0,0);
-}
-function detail(id){
- const x=all().find(a=>a.id===id);if(!x)return;
- document.getElementById('modalContent').innerHTML=`
- <span class="tag">${esc(x.type||'校園資訊')}</span><h3>${esc(x.title)}</h3>
- <p>${esc(x.desc||'')}</p><p class="meta">${esc(x.date||x.time||'')} ${esc(x.place||'')} ${esc(x.company||'')}</p>
- ${x.teacher?'<p>授課教師：'+esc(x.teacher)+'</p>':''}
- ${x.room?'<p>上課教室：'+esc(x.room)+'</p>':''}
- ${x.discount?'<p>優惠內容：'+esc(x.discount)+'</p>':''}
- <button class="btn primary" onclick="fav('${esc(id)}');detail('${esc(id)}')">${isFav(id)?'取消收藏':'加入收藏'}</button>`;
- openModal();
-}
-function openModal(){document.getElementById('modal').classList.add('show')}
-function closeModal(){document.getElementById('modal').classList.remove('show')}
-
-// ===== 登入與註冊：僅本機示範 =====
-function openAuth(){
- document.getElementById('modalContent').innerHTML=`
- <h3>學生登入／註冊</h3>
- <label>姓名或暱稱</label><input class="field" id="authName" placeholder="輸入姓名或暱稱">
- <label>電子郵件</label><input class="field" id="authEmail" type="email" placeholder="student@example.com">
- <p class="muted">示範版只在目前裝置建立使用者資料，不會驗證學校身分。</p>
- <button class="btn primary full" onclick="registerUser()">註冊／登入</button>`;
- openModal();
-}
-function registerUser(){
- const name=document.getElementById('authName').value.trim();
- const email=document.getElementById('authEmail').value.trim();
- if(!name||!email||!email.includes('@')){alert('請填寫正確的暱稱及電子郵件');return}
- user={name,email};
- localStorage.setItem('cc2_user',JSON.stringify([user]));
- closeModal();render();alert('示範登入成功！');
-}
-function logout(){
- if(!user){alert('目前尚未登入');return}
- if(confirm('確定登出嗎？')){user=null;localStorage.removeItem('cc2_user');render()}
-}
-function editNickname(){
- if(!user){openAuth();return}
- const name=prompt('輸入新暱稱',user.name);
- if(name&&name.trim()){user.name=name.trim();localStorage.setItem('cc2_user',JSON.stringify([user]));render()}
-}
-
-// ===== 管理員示範 =====
-function adminLogin(){
- if(prompt('輸入示範管理員代碼：')==='CAMPUS2026'){
-  admin=true;alert('已進入本機示範管理員模式');go('admin');
- }else alert('代碼不正確');
-}
-function adminCheck(fn){if(!admin){alert('請先到個人中心登入管理員示範模式');return}fn()}
-function addItem(key){
- const labels={events:'活動',jobs:'職缺',notices:'公告',courses:'課程',offers:'優惠'};
- const title=prompt('請輸入'+labels[key]+'名稱：');if(!title)return;
- const desc=prompt('請輸入詳細內容：')||'';
- let x={id:key[0]+Date.now(),type:labels[key],title,desc};
- if(key==='events'){x.date=prompt('活動日期：')||'';x.place=prompt('活動地點：')||''}
- if(key==='jobs'){x.company=prompt('公司／單位：')||'';x.place=prompt('工作地點：')||''}
- if(key==='courses'){x.teacher=prompt('授課教師：')||'';x.time=prompt('上課時間：')||'';x.room=prompt('上課教室：')||''}
- if(key==='offers'){x.discount=prompt('優惠內容：')||'';x.place=prompt('優惠地點：')||''}
- db[key].unshift(x);persist();render();alert('新增完成！');
-}
-function exportData(){
- const data={db,posts,lost,market,favorites,noticesLog};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='校友圈資料備份.json';a.click();URL.revokeObjectURL(a.href);
-}
-function resetDemo(){
- if(!confirm('確定清除目前裝置的校友圈資料嗎？此動作無法復原。'))return;
- [...keys.map(k=>'cc2_'+k),'cc2_favs','cc2_posts','cc2_lost','cc2_market','cc2_notifications'].forEach(k=>localStorage.removeItem(k));
- location.reload();
-}
-
-// ===== 論壇 =====
-function newPost(){
- if(!user){alert('請先登入學生帳號');openAuth();return}
- document.getElementById('modalContent').innerHTML=`
- <h3>發表交流文章</h3><label>文章標題</label><input class="field" id="pt" placeholder="輸入標題">
- <label>分享內容</label><textarea class="field" id="pc" placeholder="分享你的想法..."></textarea>
- <button class="btn primary full" onclick="submitPost()">發布文章</button>`;
- openModal();
-}
-function submitPost(){
- const title=document.getElementById('pt').value.trim(),text=document.getElementById('pc').value.trim();
- if(!title||!text){alert('請填寫標題和內容');return}
- posts.unshift({id:'p'+Date.now(),title,text,author:user.name,date:new Date().toLocaleDateString('zh-TW'),likes:0,comments:[]});
- localStorage.setItem('cc2_posts',JSON.stringify(posts));closeModal();renderPosts();
-}
-function renderPosts(){
- document.getElementById('postList').innerHTML=posts.map((p,i)=>`
- <div class="card"><span class="tag">學生交流</span><h4>${esc(p.title)}</h4>
- <p>${esc(p.text)}</p><div class="meta">👤 ${esc(p.author||'學生')}　${esc(p.date||'')}</div>
- <button class="btn" onclick="likePost(${i})">❤️ ${p.likes||0} 讚</button>
- <button class="btn" onclick="commentPost(${i})">💬 留言</button>
- ${(p.comments||[]).map(c=>'<p class="chat-line">'+esc(c)+'</p>').join('')}
- </div>`).join('')||'<div class="empty">目前還沒有文章，來分享第一篇吧！</div>';
-}
-function likePost(i){posts[i].likes=(posts[i].likes||0)+1;localStorage.setItem('cc2_posts',JSON.stringify(posts));renderPosts()}
-function commentPost(i){
- if(!user){openAuth();return}
- const c=prompt('輸入留言：');if(!c)return;
- posts[i].comments=posts[i].comments||[];posts[i].comments.push(user.name+'：'+c);
- localStorage.setItem('cc2_posts',JSON.stringify(posts));renderPosts();
-}
-
-// ===== 失物與二手 =====
-function addUserItem(kind){
- if(!user){alert('請先登入');openAuth();return}
- const title=prompt(kind==='lost'?'物品名稱／失物資訊':'商品名稱');if(!title)return;
- const desc=prompt('請輸入物品描述、地點或聯絡方式：')||'';
- const price=kind==='market'?prompt('請輸入價格（元）：')||'面議':'';
- const item={id:kind[0]+Date.now(),type:kind==='lost'?'失物招領':'二手商品',title,desc,author:user.name,date:new Date().toLocaleDateString('zh-TW'),price};
- if(kind==='lost')lost.unshift(item);else market.unshift(item);
- persist();render();
- alert('已發布在本機示範清單。正式公開仍需後端。');
-}
-
-// ===== 地圖 =====
-function showMap(place){
- const school='大葉大學';
- document.getElementById('mapResult').innerHTML='目前選擇：'+esc(school+' '+place)+'。請開啟地圖確認實際位置。';
- const q=encodeURIComponent(school+' '+place);
- const old=document.getElementById('mapLink');if(old)old.remove();
- const a=document.createElement('a');a.id='mapLink';a.className='list-link';a.target='_blank';a.rel='noopener';a.href='https://www.google.com/maps/search/?api=1&query='+q;a.textContent='📍 在 Google 地圖開啟 '+school+' '+place;
- document.getElementById('mapResult').after(a);
-}
-
-// ===== AI 示範問答 =====
-function askAI(){
- const input=document.getElementById('question');const q=input.value.trim();if(!q)return;
- input.value='';quickAsk(q);
-}
-function quickAsk(q){
- const s=q.toLowerCase();let answer='我目前提供校園基本資訊導引。你可以查看首頁的活動、求職、課程及公告專區。';
- if(s.includes('活動'))answer='你可以進入「校園活動」，查看目前刊登的活動日期、地點及介紹。實際活動請以學校官方公告為準。';
- else if(s.includes('實習')||s.includes('工作')||s.includes('求職')||s.includes('打工'))answer='請進入「求職與實習」專區查看職缺。應徵前請確認招募單位、工作內容及條件。';
- else if(s.includes('課程')||s.includes('課表'))answer='請進入「學校課程資訊」，查看示範課程、教師、時間及教室。正式課程資料需要學校資料來源。';
- else if(s.includes('失物')||s.includes('不見'))answer='請進入「失物招領」查看或發布遺失物資訊，避免公開身分證字號、住址等個人資料。';
- else if(s.includes('地圖')||s.includes('位置'))answer='請進入「校園地圖」，選擇地點後開啟 Google 地圖搜尋。';
- else if(s.includes('優惠'))answer='請進入「學生優惠」查看示範優惠，實際折扣請向店家確認。';
- document.getElementById('chatHistory').innerHTML+=`<div class="chat-line">🙋 ${esc(q)}</div><div class="chat-line">🤖 ${esc(answer)}</div>`;
-}
-
-// ===== 通知 =====
-async function enableNotifications(){
- if(!('Notification' in window)){alert('此瀏覽器不支援通知');return}
- const result=await Notification.requestPermission();
- if(result==='granted'){
-  new Notification('校友圈',{body:'通知權限已開啟！'});
-  alert('已開啟本機通知權限。遠端推播仍需後端服務。');
- }else alert('尚未取得通知權限。');
-}
-function searchAll(q){
- if(!q.trim())return;
- const result=all().filter(x=>(x.title+' '+(x.desc||'')+' '+(x.type||'')).toLowerCase().includes(q.toLowerCase()));
+const $=id=>document.getElementById(id);
+const seedEvents=[
+ {id:'e1',title:'迎新音樂會',type:'活動',date:'12/20（六）19:00',place:'操場',desc:'和同學一起享受音樂與夜晚。',emoji:'🎤'},
+ {id:'e2',title:'社團博覽會',type:'社團',date:'12/26（五）10:00',place:'學生活動廣場',desc:'認識社團、尋找志同道合的夥伴。',emoji:'🎪'},
+ {id:'e3',title:'學生創意設計展',type:'展覽',date:'12/28（日）09:00',place:'設計大樓一樓',desc:'欣賞同學們的創意作品。',emoji:'🎨'}
+];
+const seedJobs=[
+ {title:'平面設計實習生',company:'大葉科技',salary:'月薪 28,000–35,000 元',type:'實習',place:'台中市大里區'},
+ {title:'數位行銷工讀生',company:'NextTech',salary:'時薪 190–210 元',type:'工讀',place:'台中市西屯區'},
+ {title:'行政助理',company:'青禾企業',salary:'月薪 27,000–32,000 元',type:'正職',place:'彰化縣'}
+];
+let events=JSON.parse(localStorage.getItem('cc_events')||'null')||seedEvents;
+let posts=JSON.parse(localStorage.getItem('cc_posts')||'null')||[
+ {id:'p1',name:'小美同學',text:'明天有社團活動耶～大家一起來吧！',time:'2 小時前',likes:12},
+ {id:'p2',name:'設計系小編',text:'歡迎參加本週的設計講座，報名資訊請看活動頁面！',time:'3 小時前',likes:8}
+];
+let listings=JSON.parse(localStorage.getItem('cc_listings')||'[]');
+let favorites=JSON.parse(localStorage.getItem('cc_favorites')||'[]');
+function persist(){localStorage.setItem('cc_events',JSON.stringify(events));localStorage.setItem('cc_posts',JSON.stringify(posts));localStorage.setItem('cc_listings',JSON.stringify(listings));localStorage.setItem('cc_favorites',JSON.stringify(favorites))}
+function showPage(name){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById('searchPage').classList.add('active');
- document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
- document.getElementById('searchResults').innerHTML=result.map(x=>card(x,'搜尋結果')).join('')||'<div class="empty">找不到相關資料</div>';
- window.scrollTo(0,0);
+ const page=$('page-'+name);if(page)page.classList.add('active');
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+ window.scrollTo({top:0,behavior:'smooth'});
 }
-render();
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function eventCard(e){return `<article class="card"><div class="card-top"><span class="tag">${e.type}</span><button class="small-btn" onclick="toggleFavorite('${e.id}')">☆ 收藏</button></div><div class="post-image">${e.emoji||'📅'}</div><h4>${escapeHTML(e.title)}</h4><p>🗓️ ${escapeHTML(e.date)}<br>📍 ${escapeHTML(e.place)}</p><p>${escapeHTML(e.desc||'校園最新活動資訊')}</p></article>`}
+function render(){
+ $('homeEvents').innerHTML=events.slice(0,2).map(eventCard).join('');
+ $('eventsList').innerHTML=events.map(eventCard).join('');
+ $('jobsList').innerHTML=seedJobs.map((j,i)=>`<article class="card"><span class="tag">${j.type}</span><h4>${j.title}</h4><p>${j.company}<br>${j.salary}<br>📍 ${j.place}</p><button class="small-btn" onclick="toggleFavorite('job${i}')">☆ 收藏職缺</button></article>`).join('');
+ $('homePosts').innerHTML=posts.slice(0,1).map(postCard).join('');
+ $('forumList').innerHTML=posts.map(postCard).join('');
+ $('lostList').innerHTML=listingCards('lost');
+ $('marketList').innerHTML=listingCards('market');
+ $('favoritesList').innerHTML=favorites.length?favorites.map(x=>`<div class="card" style="margin-bottom:9px"><b>${escapeHTML(x.title)}</b><p>${escapeHTML(x.kind)}</p></div>`).join(''):'目前還沒有收藏內容。';
+}
+function postCard(p){return `<article class="card" style="margin-bottom:11px"><div class="post"><div class="avatar">🙂</div><div class="post-body"><b>${escapeHTML(p.name)}</b><div class="muted">${p.time}</div><p style="color:var(--ink);font-size:14px">${escapeHTML(p.text)}</p><div class="statline"><span>♡ ${p.likes||0}</span><span>💬 校園交流</span><button class="small-btn" onclick="likePost('${p.id}')">按讚</button></div></div></div></article>`}
+function addPost(){const text=$('postInput').value.trim();if(!text)return alert('請先輸入貼文內容');posts.unshift({id:'p'+Date.now(),name:localStorage.getItem('cc_name')||'校園同學',text,time:'剛剛',likes:0});$('postInput').value='';persist();render()}
+function likePost(id){const p=posts.find(x=>x.id===id);if(p)p.likes=(p.likes||0)+1;persist();render()}
+function toggleFavorite(id){let found=favorites.find(x=>x.id===id);if(found)favorites=favorites.filter(x=>x.id!==id);else{let e=events.find(x=>x.id===id);let j=seedJobs[Number(id.replace('job',''))];favorites.push({id,title:e?.title||j?.title||'校園收藏',kind:e?'校園活動':'求職職缺'})}persist();render();alert(found?'已取消收藏':'已加入收藏')}
+function addListing(kind){let name=$(kind==='lost'?'lostName':'marketName').value.trim();if(!name)return alert('請輸入名稱');let extra=kind==='lost'?$('lostPlace').value.trim():'NT$ '+($('marketPrice').value||'0');listings.unshift({id:Date.now(),kind,name,extra});persist();render();$(kind==='lost'?'lostName':'marketName').value='';alert('已新增到本機示範清單')}
+function listingCards(kind){let arr=listings.filter(x=>x.kind===kind);if(!arr.length)return '<div class="empty">目前還沒有資料，歡迎新增第一筆！</div>';return arr.map(x=>`<article class="card"><span class="tag">${kind==='lost'?'失物招領':'二手商品'}</span><h4>${escapeHTML(x.name)}</h4><p>${escapeHTML(x.extra||'尚未填寫')}</p></article>`).join('')}
+function openMap(){let q=$('mapQuery').value.trim()||'大葉大學';window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q),'_blank')}
+function quickAsk(q){$('aiInput').value=q;askAI()}
+function askAI(){let q=$('aiInput').value.trim();if(!q)return;let a='我可以協助你找校園功能。你可以到首頁的「快速前往」查看活動、求職、論壇、失物招領與課程資訊。';if(q.includes('活動'))a='可以到「校園活動」查看最新講座、社團與展覽資訊，也可以收藏感興趣的活動。';else if(q.includes('實習')||q.includes('工作')||q.includes('求職'))a='請到「求職實習」瀏覽職缺，留意工作內容、地點與薪資，應徵前也要確認公司資訊。';else if(q.includes('失物')||q.includes('遺失'))a='進入「失物招領」，輸入物品名稱與地點即可刊登資訊。聯絡時請先核對物品特徵。';else if(q.includes('地圖'))a='進入「校園地圖」，輸入想找的建築或設施，再按「在地圖中查看」。';else if(q.includes('課程'))a='請到「課程資訊」查看課程查詢入口，正式課程資訊仍以學校公告為準。';$('chatLog').className='card';$('chatLog').innerHTML+='<p><b>你：</b>'+escapeHTML(q)+'</p><p><b>小幫手：</b>'+a+'</p>';$('aiInput').value=''}
+function saveProfile(){let n=$('profileName').value.trim(),e=$('profileEmail').value.trim();if(n){localStorage.setItem('cc_name',n);$('sideName').textContent=n}localStorage.setItem('cc_email',e);alert('個人資料已儲存在這台裝置')}
+function demoLogin(){let u=$('loginUser').value.trim(),p=$('loginPass').value;if(!u||!p)return alert('請輸入帳號與密碼');localStorage.setItem('cc_demo_user',u);$('loginStatus').textContent='示範登入中：'+u+'（僅本機）';alert('示範登入成功；這不是正式帳號驗證')}
+function logoutDemo(){localStorage.removeItem('cc_demo_user');$('loginStatus').textContent='目前為訪客模式'}
+function adminLogin(){if($('adminCode').value==='CAMPUS2026'){$('adminArea').textContent='已進入本機示範管理模式。正式版仍需後端權限驗證。'}else alert('示範代碼不正確')}
+function exportData(){let data={events,posts,listings,favorites};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='campus-circle-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function clearDemoData(){if(!confirm('確定清除本機新增的貼文、刊登資料與收藏？'))return;['cc_posts','cc_listings','cc_favorites','cc_events'].forEach(k=>localStorage.removeItem(k));location.reload()}
+function enableNotifications(){if(!('Notification'in window))return alert('此瀏覽器不支援通知');Notification.requestPermission().then(p=>alert(p==='granted'?'已允許此瀏覽器通知':'尚未允許通知'))}
+function searchAll(){let q=$('globalSearch').value.trim().toLowerCase();if(!q)return;let found=events.some(e=>(e.title+e.desc+e.place).toLowerCase().includes(q))||seedJobs.some(j=>(j.title+j.company+j.place).toLowerCase().includes(q))||posts.some(p=>p.text.toLowerCase().includes(q));alert(found?'找到相關內容，請至活動、求職或交流頁查看。':'目前示範資料中沒有找到符合的內容。')}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+(function init(){let n=localStorage.getItem('cc_name');if(n){$('sideName').textContent=n;$('profileName').value=n}$('profileEmail').value=localStorage.getItem('cc_email')||'';render()})();
 </script>
 </body>
-</html>
+</html>'''
+
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(f"已建立：{path}（{path.stat().st_size:,} bytes）")
